@@ -7,6 +7,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -34,11 +35,16 @@ public class Room {
     @Column(nullable = false,precision=10,scale=2)
     private BigDecimal basePrice;
 
-    @Column(columnDefinition = "TEXT")
-    private String amenities;
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<String> amenities;
 
-    @Column(columnDefinition = "TEXT")
-    private String photos;
+    @CollectionTable(
+            name = "room_photos",
+            joinColumns = @JoinColumn(name ="hotel_id")
+    )
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<Photo> photos;
+
 
     @CreationTimestamp
     @Column(nullable = false,updatable = false)

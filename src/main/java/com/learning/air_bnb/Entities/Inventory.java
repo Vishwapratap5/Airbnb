@@ -33,7 +33,7 @@ public class Inventory {
     private Room room;
 
     @Column(name = "date")
-    private LocalDateTime dateTime;
+    private LocalDateTime date;
 
     @Column(nullable = false,columnDefinition = "INTEGER DEFAULT 0")
     private Integer bookedCount;

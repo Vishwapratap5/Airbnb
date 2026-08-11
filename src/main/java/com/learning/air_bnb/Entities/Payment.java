@@ -12,7 +12,6 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -37,7 +36,6 @@ public class Payment {
     private BigDecimal amount;
 
 
-
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDate createdAt;
@@ -45,8 +43,6 @@ public class Payment {
     @UpdateTimestamp
     @Column(nullable = false)
     private LocalDateTime updatedAt;
-
-
 
 
 }

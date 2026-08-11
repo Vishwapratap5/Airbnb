@@ -6,6 +6,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 
 @AllArgsConstructor
@@ -34,11 +35,11 @@ public class Hotel {
     @Embedded
     private HotelContactInfo contactInfo;
 
-    @Column(columnDefinition = "TEXT")
-    private String amenities;
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<String> amenities;
 
-    @Column(columnDefinition = "TEXT")
-    private String photos;
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<Photo> photos;
 
     @CreationTimestamp
     @Column(nullable = false,updatable = false)

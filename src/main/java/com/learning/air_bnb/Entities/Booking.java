@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 @AllArgsConstructor
@@ -35,8 +36,8 @@ public class Booking {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    @Column(columnDefinition = "TEXT")
-    private String amenities;
+    @ElementCollection(fetch = FetchType.EAGER)
+    private List<String> amenities;
 
 
     @Column(nullable = false)
@@ -50,7 +51,7 @@ public class Booking {
     private User user;
 
     @Column(nullable = false)
-    private Integer RoomCount;
+    private Integer roomCount;
 
     @Column(nullable = false, updatable = true)
     private LocalDateTime checkInDate;
