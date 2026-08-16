@@ -1,0 +1,24 @@
+package com.learning.air_bnb.Advice.Advice;
+
+import com.learning.air_bnb.Advice.Exceptions.ExceptionFormat;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+public class ApiResponse<T> {
+    private boolean success;
+
+    private String message;
+
+    private LocalDateTime timeStamp;
+
+    private T data;
+
+    private ExceptionFormat error;
+
+}

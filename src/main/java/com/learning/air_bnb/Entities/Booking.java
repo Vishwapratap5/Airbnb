@@ -15,7 +15,10 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
+
+
 public class Booking {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long bookingId;
@@ -75,4 +78,5 @@ public class Booking {
             inverseJoinColumns = @JoinColumn(name = "guest_id")
     )
     private Set<Guest> guests;
+
 }

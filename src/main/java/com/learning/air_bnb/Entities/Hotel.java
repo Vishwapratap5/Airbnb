@@ -19,7 +19,7 @@ public class Hotel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long hotelId;
 
 
     @Column(nullable = false)
@@ -49,4 +49,9 @@ public class Hotel {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
+    @ManyToOne
+    private User owner;
+
+    @OneToMany(mappedBy = "hotel",fetch = FetchType.LAZY)
+    private List<Room> rooms;
 }
