@@ -1,21 +1,29 @@
 package com.learning.air_bnb.Services.impl;
 
+import com.learning.air_bnb.DTOs.HotelDTO;
+import com.learning.air_bnb.DTOs.HotelSearchRequest;
+import com.learning.air_bnb.Entities.Hotel;
 import com.learning.air_bnb.Entities.Inventory;
 import com.learning.air_bnb.Entities.Room;
 import com.learning.air_bnb.Repositories.InventoryRepository;
-import com.learning.air_bnb.Repositories.RoomRepository;
 import com.learning.air_bnb.Services.InventoryService;
 import lombok.AllArgsConstructor;
+import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 @Service
 @AllArgsConstructor
 public class InventoryServiceImpl implements InventoryService {
 
     private final InventoryRepository inventoryRepository;
+    private final ModelMapper modelMapper;
 
 
     @Override
@@ -40,8 +48,26 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
-    public void deleteFutureInventories(Room room) {
-        LocalDate today=LocalDate.now();
-        inventoryRepository.deleteByDateAfterAndRoom(today,room);
+    public void deleteAllInventories(Room room) {
+        inventoryRepository.deleteByRoom(room);
+    }
+
+    @Override
+    public Page<HotelDTO> searchHotels(HotelSearchRequest hotelSearchRequest) {
+        Pageable pageable=PageRequest.of(hotelSearchRequest.getPage()-1, hotelSearchRequest.getPageSize());
+
+        long dayCount= ChronoUnit.DAYS.between(hotelSearchRequest.getStartDate(),
+                hotelSearchRequest.getEndDate())+1;
+
+        Page<Hotel> availableHotels=inventoryRepository.findHotelWithAvailableInventory(
+                hotelSearchRequest.getCity(),
+                hotelSearchRequest.getStartDate(),
+                hotelSearchRequest.getEndDate(),
+                hotelSearchRequest.getRoomCount(),
+                dayCount+1,
+                pageable
+        );
+
+        return availableHotels.map(hotel->modelMapper.map(hotel,HotelDTO.class));
     }
 }

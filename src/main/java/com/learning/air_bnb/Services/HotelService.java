@@ -1,7 +1,7 @@
 package com.learning.air_bnb.Services;
 
 import com.learning.air_bnb.DTOs.HotelDTO;
-import com.learning.air_bnb.Entities.Hotel;
+import com.learning.air_bnb.DTOs.HotelInfoDTO;
 
 import java.util.List;
 
@@ -18,5 +18,5 @@ public interface HotelService {
 
     void activateHotelById(Long hotelId);
 
-
+    HotelInfoDTO getHotelInfoById(Long hotelId);
 }

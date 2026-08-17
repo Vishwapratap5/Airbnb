@@ -2,9 +2,12 @@ package com.learning.air_bnb.Services.impl;
 
 import com.learning.air_bnb.Advice.Exceptions.ResourceNotFoundException;
 import com.learning.air_bnb.DTOs.HotelDTO;
+import com.learning.air_bnb.DTOs.HotelInfoDTO;
+import com.learning.air_bnb.DTOs.RoomDTO;
 import com.learning.air_bnb.Entities.Hotel;
 import com.learning.air_bnb.Entities.Room;
 import com.learning.air_bnb.Repositories.HotelRepository;
+import com.learning.air_bnb.Repositories.RoomRepository;
 import com.learning.air_bnb.Services.HotelService;
 import com.learning.air_bnb.Services.InventoryService;
 import jakarta.transaction.Transactional;
@@ -24,6 +27,7 @@ public class HotelServiceImpl implements HotelService {
     private  final HotelRepository hotelRepository;
     private final InventoryService inventoryService;
     private final ModelMapper modelMapper;
+    private final RoomRepository roomRepository;
 
     @Override
     public HotelDTO createNewHotel(HotelDTO hotel) {
@@ -65,11 +69,11 @@ public class HotelServiceImpl implements HotelService {
             Hotel hotel=hotelRepository.findById(hotelId)
                     .orElseThrow( ()->new ResourceNotFoundException("Hotel Not Found with id: "+hotelId));
 
-            hotelRepository.deleteById(hotelId);
-
             for(Room room:hotel.getRooms()){
-                inventoryService.deleteFutureInventories(room);
+                inventoryService.deleteAllInventories(room);
+                roomRepository.deleteById(room.getRoomId());
             }
+            hotelRepository.deleteById(hotelId);
     }
 
     @Override
@@ -85,6 +89,20 @@ public class HotelServiceImpl implements HotelService {
         for(Room room:hotel.getRooms()){
             inventoryService.initializeRoomForYEAR(room);
         }
+    }
+
+    @Override
+    public HotelInfoDTO getHotelInfoById(Long hotelId) {
+        Hotel hotel=hotelRepository.findById(hotelId).orElseThrow(
+                ()->new ResourceNotFoundException("Hotel Not Found with id: "+hotelId)
+        );
+        List<RoomDTO> rooms=hotel.getRooms()
+                .stream()
+                .map(room->modelMapper.map(room,RoomDTO.class))
+                .toList();
+        HotelDTO hotelDTO=modelMapper.map(hotel,HotelDTO.class);
+
+       return new HotelInfoDTO(hotelDTO,rooms);
     }
 
 
