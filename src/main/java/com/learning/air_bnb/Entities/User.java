@@ -4,7 +4,6 @@ import com.learning.air_bnb.Entities.Enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.List;
 import java.util.Set;
 
 @AllArgsConstructor

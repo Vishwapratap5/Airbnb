@@ -82,9 +82,13 @@ public class HotelServiceImpl implements HotelService {
         Hotel hotel=hotelRepository.findById(hotelId)
                 .orElseThrow( ()->new ResourceNotFoundException("Hotel Not Found with id: "+hotelId));
 
-        hotel.setActive(true);
+        if(!hotel.getActive()){
+            hotel.setActive(true);
+            hotelRepository.save(hotel);
+        }else{
+            throw new IllegalStateException("Hotel is already active");
+        }
 
-        hotelRepository.save(hotel);
 
         for(Room room:hotel.getRooms()){
             inventoryService.initializeRoomForYEAR(room);

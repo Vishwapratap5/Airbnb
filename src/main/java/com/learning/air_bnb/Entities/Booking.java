@@ -6,6 +6,8 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
@@ -15,7 +17,7 @@ import java.util.Set;
 @Getter
 @Setter
 @Entity
-
+@Builder
 
 public class Booking {
 
@@ -39,16 +41,6 @@ public class Booking {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    @ElementCollection(fetch = FetchType.EAGER)
-    private List<String> amenities;
-
-
-    @Column(nullable = false)
-    private Boolean  active;
-
-    @Column(nullable = false)
-    private Boolean  booked;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -57,14 +49,10 @@ public class Booking {
     private Integer roomCount;
 
     @Column(nullable = false, updatable = true)
-    private LocalDateTime checkInDate;
+    private LocalDate checkInDate;
 
     @Column(nullable = false, updatable = true)
-    private LocalDateTime checkOutDate;
-
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "payment_id")
-    private Payment payment;
+    private LocalDate checkOutDate;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -78,5 +66,8 @@ public class Booking {
             inverseJoinColumns = @JoinColumn(name = "guest_id")
     )
     private Set<Guest> guests;
+
+    @Column(nullable = false,precision=10,scale=2)
+    private BigDecimal amount;
 
 }

@@ -36,6 +36,7 @@ public class InventoryServiceImpl implements InventoryService {
                     .hotel(room.getHotel())
                     .room(room)
                     .bookedCount(0)
+                    .reservedCount(0)
                     .city(room.getHotel().getCity())
                     .price(room.getBasePrice())
                     .date(today)
@@ -64,7 +65,7 @@ public class InventoryServiceImpl implements InventoryService {
                 hotelSearchRequest.getStartDate(),
                 hotelSearchRequest.getEndDate(),
                 hotelSearchRequest.getRoomCount(),
-                dayCount+1,
+                dayCount,
                 pageable
         );
 

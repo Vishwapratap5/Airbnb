@@ -48,7 +48,7 @@ public class HotelController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
-    @PatchMapping("/{hotelId}")
+    @PatchMapping("/{hotelId}/activate")
     public ResponseEntity<String> updateHotelActiveStatusById(@PathVariable("hotelId") long id,
                                                               @RequestParam(value = "status",required = false,defaultValue ="active")  String status) {
         hotelService.activateHotelById(id);

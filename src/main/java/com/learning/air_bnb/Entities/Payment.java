@@ -36,6 +36,10 @@ public class Payment {
     private BigDecimal amount;
 
 
+    @OneToOne(fetch = FetchType.LAZY)
+    private Booking booking;
+
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDate createdAt;

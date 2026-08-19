@@ -21,6 +21,13 @@ public class GlobalExceptionHandler {
                 .body(buildErrorResponse(e, status));
     }
 
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<?>> handleInternalServerError(Exception e) {
+        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+        return ResponseEntity
+                .status(status)
+                .body(buildErrorResponse(e, status));
+    }
 
     private ApiResponse<?> buildErrorResponse(Exception e,HttpStatus status) {
 
