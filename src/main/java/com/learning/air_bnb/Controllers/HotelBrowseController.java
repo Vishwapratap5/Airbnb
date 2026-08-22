@@ -2,6 +2,7 @@ package com.learning.air_bnb.Controllers;
 
 import com.learning.air_bnb.DTOs.HotelDTO;
 import com.learning.air_bnb.DTOs.HotelInfoDTO;
+import com.learning.air_bnb.DTOs.HotelPriceDTO;
 import com.learning.air_bnb.DTOs.HotelSearchRequest;
 import com.learning.air_bnb.Services.HotelService;
 import com.learning.air_bnb.Services.InventoryService;
@@ -20,9 +21,9 @@ public class HotelBrowseController {
     private final HotelService hotelService;
 
     @GetMapping("/search")
-    public ResponseEntity<Page<HotelDTO>> searchHotels(@RequestBody HotelSearchRequest hotelSearchRequest) {
+    public ResponseEntity<Page<HotelPriceDTO>> searchHotels(@RequestBody HotelSearchRequest hotelSearchRequest) {
 
-        Page<HotelDTO> page=inventoryService.searchHotels(hotelSearchRequest);
+        Page<HotelPriceDTO> page=inventoryService.searchHotels(hotelSearchRequest);
         return new ResponseEntity<>(page, HttpStatus.OK);
     }
 

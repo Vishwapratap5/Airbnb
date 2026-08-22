@@ -1,5 +1,6 @@
 package com.learning.air_bnb.Entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -53,5 +54,6 @@ public class Hotel {
     private User owner;
 
     @OneToMany(mappedBy = "hotel",fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<Room> rooms;
 }

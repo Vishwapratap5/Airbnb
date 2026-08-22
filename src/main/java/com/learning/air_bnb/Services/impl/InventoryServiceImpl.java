@@ -1,10 +1,12 @@
 package com.learning.air_bnb.Services.impl;
 
 import com.learning.air_bnb.DTOs.HotelDTO;
+import com.learning.air_bnb.DTOs.HotelPriceDTO;
 import com.learning.air_bnb.DTOs.HotelSearchRequest;
 import com.learning.air_bnb.Entities.Hotel;
 import com.learning.air_bnb.Entities.Inventory;
 import com.learning.air_bnb.Entities.Room;
+import com.learning.air_bnb.Repositories.HotelMinPriceRepository;
 import com.learning.air_bnb.Repositories.InventoryRepository;
 import com.learning.air_bnb.Services.InventoryService;
 import lombok.AllArgsConstructor;
@@ -24,7 +26,7 @@ public class InventoryServiceImpl implements InventoryService {
 
     private final InventoryRepository inventoryRepository;
     private final ModelMapper modelMapper;
-
+    private final HotelMinPriceRepository  hotelMinPriceRepository;
 
     @Override
     public void initializeRoomForYEAR(Room room) {
@@ -54,13 +56,15 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
-    public Page<HotelDTO> searchHotels(HotelSearchRequest hotelSearchRequest) {
+    public Page<HotelPriceDTO> searchHotels(HotelSearchRequest hotelSearchRequest) {
         Pageable pageable=PageRequest.of(hotelSearchRequest.getPage()-1, hotelSearchRequest.getPageSize());
 
         long dayCount= ChronoUnit.DAYS.between(hotelSearchRequest.getStartDate(),
                 hotelSearchRequest.getEndDate())+1;
 
-        Page<Hotel> availableHotels=inventoryRepository.findHotelWithAvailableInventory(
+        //Logic for 90-days
+
+        return hotelMinPriceRepository.findHotelWithAvailableInventory(
                 hotelSearchRequest.getCity(),
                 hotelSearchRequest.getStartDate(),
                 hotelSearchRequest.getEndDate(),
@@ -68,7 +72,5 @@ public class InventoryServiceImpl implements InventoryService {
                 dayCount,
                 pageable
         );
-
-        return availableHotels.map(hotel->modelMapper.map(hotel,HotelDTO.class));
     }
 }
