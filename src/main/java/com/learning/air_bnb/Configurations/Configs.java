@@ -1,6 +1,7 @@
 package com.learning.air_bnb.Configurations;
 
 import com.learning.air_bnb.Filters.JwtAuthFilter;
+import com.learning.air_bnb.Security.CustomOidcUserService;
 import com.learning.air_bnb.Security.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
@@ -26,6 +27,7 @@ public class Configs {
 
     private final CustomUserDetailsService userDetailsService;
     private final JwtAuthFilter jwtFilter;
+    private final CustomOidcUserService oidcUserService;
 
     @Bean
     public ModelMapper modelMapper() {
@@ -61,7 +63,7 @@ public class Configs {
 
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
+                                SessionCreationPolicy.IF_REQUIRED
                         )
                 )
 
@@ -81,7 +83,15 @@ public class Configs {
                                 passwordEncoder()
                         )
                 )
-
+                .oauth2Login(oauth2 ->
+                        oauth2
+                                .userInfoEndpoint(userInfo ->
+                                        userInfo.oidcUserService(
+                                                oidcUserService
+                                        )
+                                )
+                                .defaultSuccessUrl("/demo/profile", true)
+                )
                 .addFilterBefore(
                         jwtFilter,
                         UsernamePasswordAuthenticationFilter.class

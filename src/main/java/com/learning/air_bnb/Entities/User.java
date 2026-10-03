@@ -30,14 +30,18 @@ public class User implements UserDetails {
     @Column(nullable = false,unique = true)
     private String email;
 
-    @Column(nullable = false)
+    @Column
     private String password;
 
 
     @ElementCollection(fetch = FetchType.EAGER)
-    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Set<Role> roles;
+
+
+    private String provider;
+
+    private String providerSubject;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
