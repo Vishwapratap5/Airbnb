@@ -69,7 +69,8 @@ public class Configs {
                         auth
                                 .requestMatchers(
                                         "/auth/signup",
-                                        "/auth/login"
+                                        "/auth/login",
+                                        "/auth/refresh"
                                 ).permitAll()
 
                                 .anyRequest().authenticated()

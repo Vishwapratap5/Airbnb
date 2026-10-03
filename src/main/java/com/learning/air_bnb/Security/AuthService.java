@@ -5,6 +5,7 @@ import com.learning.air_bnb.DTOs.LoginRequest;
 import com.learning.air_bnb.DTOs.LoginResponse;
 import com.learning.air_bnb.DTOs.SignupRequest;
 import com.learning.air_bnb.Entities.User;
+import com.learning.air_bnb.Repositories.SessionRepository;
 import com.learning.air_bnb.Repositories.UserRepository;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -25,18 +26,21 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+    private final SessionService sessionService;
+
 
     public AuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            JwtService jwtService, UserDetailsService userDetailsService) {
+            JwtService jwtService, UserDetailsService userDetailsService, SessionRepository sessionRepository, SessionService sessionService) {
 
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.sessionService = sessionService;
     }
     public void signup(SignupRequest request) {
 
@@ -70,11 +74,17 @@ public class AuthService {
                 );
 
 
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        UserDetails user = (UserDetails) authentication.getPrincipal();
+        String refreshToken=jwtService.generateRefreshToken(user);
+        String accessToken=jwtService.generateAccessToken(user);
+
         LoginResponse response = new LoginResponse();
-        response.setEmail(userDetails.getUsername());
-        response.setAccessToken(jwtService.generateAccessToken(userDetails));
-        response.setRefreshToken(jwtService.generateRefreshToken(userDetails));
+        response.setEmail(jwtService.extractUsername(accessToken));
+        response.setAccessToken(accessToken);
+        response.setRefreshToken(refreshToken);
+
+        sessionService.createSession(user,refreshToken);
+
         return response;
     }
 
@@ -92,6 +102,9 @@ public class AuthService {
                     "Invalid refresh token"
             );
         }
+
+        sessionService.validateSession(refreshToken);
+
 
         return jwtService.generateAccessToken(userDetails);
     }

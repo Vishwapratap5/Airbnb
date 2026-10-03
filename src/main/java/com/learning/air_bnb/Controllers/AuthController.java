@@ -5,15 +5,12 @@ import com.learning.air_bnb.DTOs.LoginResponse;
 import com.learning.air_bnb.DTOs.SignupRequest;
 import com.learning.air_bnb.Security.AuthService;
 import com.learning.air_bnb.Security.JwtService;
-import com.nimbusds.oauth2.sdk.RefreshTokenGrant;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,11 +22,10 @@ public class AuthController {
 
     private final AuthService authService;
     private final JwtService jwtService;
-    private PasswordEncoder passwordEncoder;
+
 
     public AuthController(
-            AuthService authService,
-            JwtService jwtService) {
+            AuthService authService, JwtService jwtService) {
 
         this.authService = authService;
         this.jwtService = jwtService;
@@ -65,9 +61,9 @@ public class AuthController {
                                refreshToken
                         )
                         .httpOnly(true)
-                        .secure(true)
+                        .secure(false)
                         .sameSite("Strict")
-                        .path("/auth/refresh")
+                        .path("/api/v1/auth/refresh")
                         .maxAge(Duration.ofDays(7))
                         .build();
 
@@ -97,9 +93,9 @@ public class AuthController {
         }
 
         String newAccessToken = authService.refreshAccessToken(refreshToken);
-        String email= SecurityContextHolder.getContext().getAuthentication().getName();
+        String email= jwtService.extractUsername(newAccessToken);
         return ResponseEntity.ok(
-                new LoginResponse(newAccessToken,refreshToken,email)
+                new LoginResponse(email,newAccessToken,refreshToken)
         );
     }
 
