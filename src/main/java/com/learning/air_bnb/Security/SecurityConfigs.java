@@ -1,8 +1,6 @@
-package com.learning.air_bnb.Configurations;
+package com.learning.air_bnb.Security;
 
 import com.learning.air_bnb.Filters.JwtAuthFilter;
-import com.learning.air_bnb.Security.CustomOidcUserService;
-import com.learning.air_bnb.Security.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
@@ -14,7 +12,6 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -23,7 +20,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @RequiredArgsConstructor
 @EnableWebSecurity
-public class Configs {
+public class SecurityConfigs {
 
     private final CustomUserDetailsService userDetailsService;
     private final JwtAuthFilter jwtFilter;
@@ -47,54 +44,25 @@ public class Configs {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(
-            AuthenticationConfiguration configuration)
-            throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
 
         return configuration.getAuthenticationManager();
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        http
-                .csrf(csrf -> csrf.disable())
+        http.csrf(csrf -> csrf.disable())
 
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.IF_REQUIRED
-                        )
-                )
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).authorizeHttpRequests(auth -> auth.requestMatchers("/auth/signup", "/auth/login", "/auth/refresh").permitAll().requestMatchers("/admin/**").hasRole("HOTEL_MANAGER").requestMatchers("/bookings/**").authenticated()).authenticationProvider(authenticationProvider(passwordEncoder())).oauth2Login(oauth2 -> oauth2.userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUserService)).defaultSuccessUrl("/demo/profile", true)).addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class).exceptionHandling(exception -> exception.authenticationEntryPoint((req, resp, e) -> {
+                            resp.setStatus(401);
+                            resp.getWriter().write(e.getMessage());
+                        }).accessDeniedHandler((req, resp, e) -> {
 
-                .authorizeHttpRequests(auth ->
-                        auth
-                                .requestMatchers(
-                                        "/auth/signup",
-                                        "/auth/login",
-                                        "/auth/refresh"
-                                ).permitAll()
+                            resp.setStatus(403);
+                            resp.getWriter().write(e.getMessage());
+                        })
 
-                                .anyRequest().authenticated()
-                )
-
-                .authenticationProvider(
-                        authenticationProvider(
-                                passwordEncoder()
-                        )
-                )
-                .oauth2Login(oauth2 ->
-                        oauth2
-                                .userInfoEndpoint(userInfo ->
-                                        userInfo.oidcUserService(
-                                                oidcUserService
-                                        )
-                                )
-                                .defaultSuccessUrl("/demo/profile", true)
-                )
-                .addFilterBefore(
-                        jwtFilter,
-                        UsernamePasswordAuthenticationFilter.class
                 );
 
         return http.build();

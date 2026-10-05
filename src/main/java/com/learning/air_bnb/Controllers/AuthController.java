@@ -3,9 +3,11 @@ package com.learning.air_bnb.Controllers;
 import com.learning.air_bnb.DTOs.LoginRequest;
 import com.learning.air_bnb.DTOs.LoginResponse;
 import com.learning.air_bnb.DTOs.SignupRequest;
+import com.learning.air_bnb.DTOs.UserDTO;
 import com.learning.air_bnb.Security.AuthService;
 import com.learning.air_bnb.Security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -18,39 +20,29 @@ import java.time.Duration;
 
 @RestController
 @RequestMapping("/auth")
+@RequiredArgsConstructor
 public class AuthController {
 
     private final AuthService authService;
     private final JwtService jwtService;
 
-
-    public AuthController(
-            AuthService authService, JwtService jwtService) {
-
-        this.authService = authService;
-        this.jwtService = jwtService;
-    }
-
-
     @PostMapping("/signup")
-    public ResponseEntity<String> signup(
-            @RequestBody SignupRequest request) {
+    public ResponseEntity<UserDTO> signup(@RequestBody SignupRequest request) {
 
-        authService.signup(request);
+        UserDTO userDTO=authService.signup(request);
 
-        return ResponseEntity.ok(
-                "User registered successfully"
-        );
+        return ResponseEntity.ok(userDTO);
     }
 
     // ---------------- LOGIN ----------------
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
-            @RequestBody LoginRequest request,HttpServletResponse response1) {
-
+            @RequestBody LoginRequest request,
+            HttpServletResponse response1) {
 
         LoginResponse response = authService.login(request);
+
         String accessToken =response.getAccessToken();
         String refreshToken =response.getRefreshToken();
 

@@ -1,6 +1,7 @@
 package com.learning.air_bnb.Services.impl;
 
 import com.learning.air_bnb.Advice.Exceptions.ResourceNotFoundException;
+import com.learning.air_bnb.Advice.Exceptions.UnAuthorizedException;
 import com.learning.air_bnb.DTOs.BookingDTO;
 import com.learning.air_bnb.DTOs.BookingRequestDTO;
 import com.learning.air_bnb.DTOs.GuestDTO;
@@ -13,6 +14,7 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -71,9 +73,8 @@ public class BookingServiceImpl implements BookingService {
 
         //TODO: create booking
         //TODO: replace this dummy user
-        final Long id=2L;
-        User user=userRepository.findById(id)
-                .orElseThrow(()->new ResourceNotFoundException("User with id "+id+" not found"));
+
+        User user=getCurrentUser();
 
 
         //TODO: calculate dynamic pricing
@@ -95,9 +96,16 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public BookingDTO addGuests(List<GuestDTO> guests, Long bookingId) {
+
         Booking booking=bookingRepository.findById(bookingId).orElseThrow(
                 ()->new ResourceNotFoundException("Booking with id "+bookingId+" not found")
         );
+
+        User user=getCurrentUser();
+
+        if(!user.equals(booking.getUser())){
+            throw new UnAuthorizedException("Booking doesn't belong to this User with id: "+bookingId);
+        }
         if(isBookingExpired(booking)){
             throw new IllegalStateException("Booking is expired");
         }
@@ -107,7 +115,7 @@ public class BookingServiceImpl implements BookingService {
 
         for(GuestDTO guestDTO:guests){
             Guest guest=modelMapper.map(guestDTO,Guest.class);
-            guest.setUser(getCurrentUser());
+            guest.setUser(user);
             guest=guestRepository.save(guest);
             booking.getGuests().add(guest);
         }
@@ -122,7 +130,7 @@ public class BookingServiceImpl implements BookingService {
     }
 
     public User getCurrentUser(){
-        return userRepository.findById(2L)
-                .orElseThrow(()-> new ResourceNotFoundException("user with id: 2 not found"));
+        return (User) SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
     }
 }

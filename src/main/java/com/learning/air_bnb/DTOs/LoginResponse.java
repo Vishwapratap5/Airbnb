@@ -1,10 +1,7 @@
 package com.learning.air_bnb.DTOs;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.*;
 
 
 @AllArgsConstructor
@@ -13,5 +10,7 @@ import lombok.RequiredArgsConstructor;
 public class LoginResponse {
     private String email;
     private String accessToken;
+
+    @JsonIgnore
     private String refreshToken;
 }

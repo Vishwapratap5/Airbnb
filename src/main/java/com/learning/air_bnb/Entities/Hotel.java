@@ -50,7 +50,7 @@ public class Hotel {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    @ManyToOne
+    @ManyToOne(optional = false)
     private User owner;
 
     @OneToMany(mappedBy = "hotel",fetch = FetchType.LAZY)

@@ -1,11 +1,13 @@
 package com.learning.air_bnb.Services.impl;
 
 import com.learning.air_bnb.Advice.Exceptions.ResourceNotFoundException;
+import com.learning.air_bnb.Advice.Exceptions.UnAuthorizedException;
 import com.learning.air_bnb.DTOs.HotelDTO;
 import com.learning.air_bnb.DTOs.HotelInfoDTO;
 import com.learning.air_bnb.DTOs.RoomDTO;
 import com.learning.air_bnb.Entities.Hotel;
 import com.learning.air_bnb.Entities.Room;
+import com.learning.air_bnb.Entities.User;
 import com.learning.air_bnb.Repositories.HotelRepository;
 import com.learning.air_bnb.Repositories.RoomRepository;
 import com.learning.air_bnb.Services.HotelService;
@@ -14,6 +16,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -33,6 +36,8 @@ public class HotelServiceImpl implements HotelService {
     public HotelDTO createNewHotel(HotelDTO hotel) {
         Hotel newHotel=modelMapper.map(hotel,Hotel.class);
         newHotel.setActive(false);
+        User user=(User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        newHotel.setOwner(user);
         hotelRepository.save(newHotel);
         return modelMapper.map(newHotel,HotelDTO.class);
     }
@@ -41,6 +46,11 @@ public class HotelServiceImpl implements HotelService {
     public HotelDTO getHotelById(Long hotelId) {
         Hotel hotel=hotelRepository.findById(hotelId)
                 .orElseThrow( ()->new ResourceNotFoundException("Hotel Not Found with id: "+hotelId));
+        User user=(User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(!user.equals(hotel.getOwner())){
+            throw new UnAuthorizedException("Current user is not owner of Hotel with id: "+hotelId);
+        }
         return modelMapper.map(hotel,HotelDTO.class);
     }
 
@@ -56,6 +66,13 @@ public class HotelServiceImpl implements HotelService {
     public HotelDTO updateHotelById(Long hotelId, HotelDTO hotelDTO) {
         Hotel oldHotel=hotelRepository.findById(hotelId)
                 .orElseThrow(()->new ResourceNotFoundException("Hotel Not Found with id: "+hotelId));
+
+
+        User user=(User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(!user.equals(oldHotel.getOwner())){
+            throw new UnAuthorizedException("Current user is not owner of Hotel with id: "+hotelId);
+        }
         modelMapper.map(hotelDTO,oldHotel);
         oldHotel.setHotelId(hotelId);
         hotelRepository.save(oldHotel);
@@ -81,6 +98,13 @@ public class HotelServiceImpl implements HotelService {
     public void activateHotelById(Long hotelId) {
         Hotel hotel=hotelRepository.findById(hotelId)
                 .orElseThrow( ()->new ResourceNotFoundException("Hotel Not Found with id: "+hotelId));
+
+        User user=(User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(!user.equals(hotel.getOwner())){
+            throw new UnAuthorizedException("Current user is not owner of Hotel with id: "+hotelId);
+        }
+
 
         if(!hotel.getActive()){
             hotel.setActive(true);

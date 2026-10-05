@@ -1,9 +1,11 @@
 package com.learning.air_bnb.Services.impl;
 
 import com.learning.air_bnb.Advice.Exceptions.ResourceNotFoundException;
+import com.learning.air_bnb.Advice.Exceptions.UnAuthorizedException;
 import com.learning.air_bnb.DTOs.RoomDTO;
 import com.learning.air_bnb.Entities.Hotel;
 import com.learning.air_bnb.Entities.Room;
+import com.learning.air_bnb.Entities.User;
 import com.learning.air_bnb.Repositories.HotelRepository;
 import com.learning.air_bnb.Repositories.RoomRepository;
 import com.learning.air_bnb.Services.InventoryService;
@@ -12,6 +14,7 @@ import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,27 +30,33 @@ public class RoomServiceImpl implements RoomService {
     private final InventoryService inventoryService;
 
     @Override
-    public RoomDTO createNewRoom(Long hotelId,RoomDTO roomDTO) {
+    public RoomDTO createNewRoom(Long hotelId, RoomDTO roomDTO) {
 
         Hotel hotel = hotelRepository.findById(hotelId).
                 orElseThrow(
-                        ()-> new ResourceNotFoundException("Hotel with id "+ hotelId+" not found")
+                        () -> new ResourceNotFoundException("Hotel with id " + hotelId + " not found")
                 );
-        Room room = modelMapper.map(roomDTO,Room.class);
+
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (!user.equals(hotel.getOwner())) {
+            throw new UnAuthorizedException("Current user is not owner of Hotel with id: " + hotelId);
+        }
+        Room room = modelMapper.map(roomDTO, Room.class);
         room.setHotel(hotel);
         roomRepository.save(room);
 
-        if(hotel.getActive()){
+        if (hotel.getActive()) {
             inventoryService.initializeRoomForYEAR(room);
         }
-        return modelMapper.map(room,RoomDTO.class);
+        return modelMapper.map(room, RoomDTO.class);
     }
 
     @Override
     public RoomDTO getHotelRoomById(Long roomId) {
         Room room = roomRepository.findById(roomId)
-                .orElseThrow(()->new ResourceNotFoundException("Room with id "+ roomId+" not found"));
-        return modelMapper.map(room,RoomDTO.class);
+                .orElseThrow(() -> new ResourceNotFoundException("Room with id " + roomId + " not found"));
+        return modelMapper.map(room, RoomDTO.class);
     }
 
     @Override
@@ -55,11 +64,15 @@ public class RoomServiceImpl implements RoomService {
 
         Hotel hotel = hotelRepository.findById(hotelId).
                 orElseThrow(
-                        ()-> new ResourceNotFoundException("Hotel with id "+ hotelId+" not found")
+                        () -> new ResourceNotFoundException("Hotel with id " + hotelId + " not found")
                 );
+        User user=(User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
+        if(!user.equals(hotel.getOwner())){
+            throw new UnAuthorizedException("Current user is not owner of Hotel with id: "+hotelId);
+        }
         return hotel.getRooms().stream()
-                .map(r->modelMapper.map(r,RoomDTO.class))
+                .map(r -> modelMapper.map(r, RoomDTO.class))
                 .toList();
     }
 
@@ -67,9 +80,14 @@ public class RoomServiceImpl implements RoomService {
     @Transactional
     public void deleteHotelRoomById(Long roomId) {
 
-        Room room=roomRepository.findById(roomId).
-                orElseThrow(()->new ResourceNotFoundException("Room with id "+ roomId+" not found"));
-       inventoryService.deleteAllInventories(room);
-       roomRepository.deleteById(roomId);
+        Room room = roomRepository.findById(roomId).
+                orElseThrow(() -> new ResourceNotFoundException("Room with id " + roomId + " not found"));
+        User user=(User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if(!user.equals(room.getHotel().getOwner())){
+            throw new UnAuthorizedException("Current user is not owner of room with id : "+room.getRoomId());
+        }
+        inventoryService.deleteAllInventories(room);
+        roomRepository.deleteById(roomId);
     }
 }
