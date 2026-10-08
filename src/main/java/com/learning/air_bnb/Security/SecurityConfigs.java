@@ -1,6 +1,7 @@
 package com.learning.air_bnb.Security;
 
 import com.learning.air_bnb.Filters.JwtAuthFilter;
+import com.learning.air_bnb.Handlers.OAuth2AuthenticationSuccessHandler;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.context.annotation.Bean;
@@ -25,6 +26,7 @@ public class SecurityConfigs {
     private final CustomUserDetailsService userDetailsService;
     private final JwtAuthFilter jwtFilter;
     private final CustomOidcUserService oidcUserService;
+    private final OAuth2AuthenticationSuccessHandler oAuth2AuthenticationSuccessHandler;
 
     @Bean
     public ModelMapper modelMapper() {
@@ -53,11 +55,24 @@ public class SecurityConfigs {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http.csrf(csrf -> csrf.disable())
-
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)).authorizeHttpRequests(auth -> auth.requestMatchers("/auth/signup", "/auth/login", "/auth/refresh").permitAll().requestMatchers("/admin/**").hasRole("HOTEL_MANAGER").requestMatchers("/bookings/**").authenticated()).authenticationProvider(authenticationProvider(passwordEncoder())).oauth2Login(oauth2 -> oauth2.userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUserService)).defaultSuccessUrl("/demo/profile", true)).addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class).exceptionHandling(exception -> exception.authenticationEntryPoint((req, resp, e) -> {
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/auth/signup", "/auth/login", "/auth/refresh").permitAll()
+                .requestMatchers("/admin/**").hasRole("HOTEL_MANAGER")
+                .requestMatchers("/bookings/**").authenticated())
+                .authenticationProvider(authenticationProvider(passwordEncoder()))
+                .oauth2Login(oauth -> oauth
+                        .userInfoEndpoint(userInfo -> userInfo
+                                .oidcUserService(oidcUserService)
+                        )
+                        .successHandler(oAuth2AuthenticationSuccessHandler)
+                )
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling(
+                        exception -> exception.authenticationEntryPoint((req, resp, e) -> {
                             resp.setStatus(401);
                             resp.getWriter().write(e.getMessage());
-                        }).accessDeniedHandler((req, resp, e) -> {
+                        })
+                .accessDeniedHandler((req, resp, e) -> {
 
                             resp.setStatus(403);
                             resp.getWriter().write(e.getMessage());
