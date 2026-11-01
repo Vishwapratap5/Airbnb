@@ -1,11 +1,11 @@
-package com.learning.air_bnb.Services.impl;
+package com.learning.air_bnb.Strategy;
 
 import com.learning.air_bnb.Entities.Inventory;
-import com.learning.air_bnb.Strategy.*;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -23,5 +23,12 @@ public class PricingService {
         pricingStrategy=new HolidayPricingStrategy(pricingStrategy);
 
         return pricingStrategy.calculatePrice(inventory);
+    }
+
+    public BigDecimal calculateTotalPrice(List<Inventory> inventoryList,int roomCount){
+        return inventoryList.stream().map((inventory)->calculateDynamicPricing(inventory))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+
     }
 }

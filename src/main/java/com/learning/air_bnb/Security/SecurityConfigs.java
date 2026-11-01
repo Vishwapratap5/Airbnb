@@ -58,6 +58,7 @@ public class SecurityConfigs {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.requestMatchers("/auth/signup", "/auth/login", "/auth/refresh").permitAll()
                 .requestMatchers("/admin/**").hasRole("HOTEL_MANAGER")
+                        .requestMatchers("/webhook/**").permitAll()
                 .requestMatchers("/bookings/**").authenticated())
                 .authenticationProvider(authenticationProvider(passwordEncoder()))
                 .oauth2Login(oauth -> oauth

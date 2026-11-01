@@ -7,7 +7,7 @@ import com.learning.air_bnb.Repositories.HotelMinPriceRepository;
 import com.learning.air_bnb.Repositories.HotelRepository;
 import com.learning.air_bnb.Repositories.InventoryRepository;
 import com.learning.air_bnb.Services.impl.InventoryServiceImpl;
-import com.learning.air_bnb.Services.impl.PricingService;
+import com.learning.air_bnb.Strategy.PricingService;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
