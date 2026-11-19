@@ -13,7 +13,9 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface InventoryRepository extends JpaRepository<Inventory, Long> {
@@ -137,7 +139,38 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
     List<Inventory> findByHotelAndDateBetween(Hotel hotel, LocalDate startDate, LocalDate endDate);
 
 
+    List<Inventory> findByRoomOrderByDate(Room room);
 
 
+
+    @Query("""
+    SELECT i FROM Inventory i
+    WHERE i.room.roomId = :roomId
+    AND i.date BETWEEN :startDate AND :endDate
+    """)
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    int getInventoryAndLockBeforeUpdate(
+            @Param("roomId") Long roomId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate
+    );
+
+
+    @Modifying
+    @Transactional
+    @Query("""
+    UPDATE Inventory i
+    SET i.surgeFactor = :surgeFactor,
+        i.closed=:closed
+    WHERE i.room.roomId = :roomId
+    AND i.date BETWEEN :startDate AND :endDate
+    """)
+    int updateInventory(
+            @Param("roomId") Long roomId,
+            @Param("startDate") LocalDateTime startDate,
+            @Param("endDate") LocalDateTime endDate,
+            @Param("surgeFactor") BigDecimal surgeFactor,
+            @Param("closed") Boolean closed
+    );
 
 }

@@ -44,6 +44,9 @@ public class AuthService {
             throw new BadCredentialsException("User already exists.. TRY LOGIN..!");
         }
 
+        if(request.getPassword()==null || request.getPassword().isEmpty() || request.getEmail()==null){
+            throw new BadCredentialsException("Invalid email or password.");
+        }
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         // 3. Create User
 

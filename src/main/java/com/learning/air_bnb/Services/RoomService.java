@@ -14,4 +14,6 @@ public interface RoomService {
     List<RoomDTO> getAllHotelRooms(Long hotelId);
 
     void  deleteHotelRoomById(Long roomId);
+
+    RoomDTO updateRoomById(Long hotelId, Long roomId, RoomDTO room);
 }

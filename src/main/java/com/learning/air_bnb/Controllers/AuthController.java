@@ -7,6 +7,7 @@ import com.learning.air_bnb.DTOs.UserDTO;
 import com.learning.air_bnb.Security.AuthService;
 import com.learning.air_bnb.Security.JwtService;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -27,7 +28,7 @@ public class AuthController {
     private final JwtService jwtService;
 
     @PostMapping("/signup")
-    public ResponseEntity<UserDTO> signup(@RequestBody SignupRequest request) {
+    public ResponseEntity<UserDTO> signup(@Valid @RequestBody SignupRequest request) {
 
         UserDTO userDTO=authService.signup(request);
 

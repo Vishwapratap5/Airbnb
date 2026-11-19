@@ -5,6 +5,7 @@ import com.learning.air_bnb.Advice.Exceptions.UnAuthorizedException;
 import com.learning.air_bnb.DTOs.BookingDTO;
 import com.learning.air_bnb.DTOs.BookingRequestDTO;
 import com.learning.air_bnb.DTOs.GuestDTO;
+import com.learning.air_bnb.DTOs.HotelReportDTO;
 import com.learning.air_bnb.Entities.*;
 import com.learning.air_bnb.Entities.Enums.BookingStatus;
 import com.learning.air_bnb.Entities.Enums.Role;
@@ -26,11 +27,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.List;
@@ -308,6 +312,68 @@ public class BookingServiceImpl implements BookingService {
         return booking.getBookingStatus().name();
     }
 
+    @Override
+    public List<BookingDTO> getAllBookingsByHotelId(long id) {
+        User  user=currentUserService.getCurrentUser();
+        Hotel hotel=hotelRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Hotel Not Found with id: "+id));
+
+        if(!hotel.getOwner().equals(user)){
+            throw new AccessDeniedException("Current user is not owner of Hotel");
+        }
+
+        List<Booking> bookings=bookingRepository.findByHotel(hotel);
+
+        return bookings.stream()
+                .map(booking->
+                        modelMapper.map(booking,BookingDTO.class))
+                .toList();
+    }
+
+
+    @Override
+    public HotelReportDTO getHotelReport(long id, LocalDate startDate, LocalDate endDate) {
+
+        User  user=currentUserService.getCurrentUser();
+        Hotel hotel=hotelRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Hotel Not Found with id: "+id));
+
+        if(!hotel.getOwner().equals(user)){
+            throw new AccessDeniedException("Current user is not owner of Hotel");
+        }
+
+        LocalDateTime startDateTime = startDate.atStartOfDay();
+        LocalDateTime endDateTime = endDate.atTime(LocalTime.MAX);
+
+        List<Booking> bookings=bookingRepository.findByHotelAndCreatedAtBetween(hotel,startDateTime,endDateTime);
+
+        Long totalConfirmedBooking=bookings
+                .stream()
+                .filter(booking->booking.getBookingStatus()==BookingStatus.CONFIRMED)
+                .count();
+
+        BigDecimal totalRevenueOfConfirmedBookings=bookings
+                .stream()
+                .filter(booking->booking.getBookingStatus()==BookingStatus.CONFIRMED)
+                .map(Booking::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal avgRevenue= totalConfirmedBooking==0?BigDecimal.ZERO:totalRevenueOfConfirmedBookings.divide(BigDecimal.valueOf(totalConfirmedBooking), 2, BigDecimal.ROUND_HALF_UP);
+
+
+        return new HotelReportDTO(totalConfirmedBooking,totalRevenueOfConfirmedBookings,avgRevenue);
+    }
+
+
+    @Override
+    public List<BookingDTO> getMyBookings() {
+        User user=currentUserService.getCurrentUser();
+
+        List<Booking> bookings=bookingRepository.findByUser(user);
+
+        return bookings
+                .stream()
+                .map((element) -> modelMapper.map(element, BookingDTO.class)).toList();
+
+    }
 
     public boolean isBookingExpired(Booking booking){
         return booking.getCreatedAt().plusMinutes(10).isBefore(LocalDateTime.now());

@@ -40,4 +40,12 @@ public class RoomAdminController {
         roomService.deleteHotelRoomById(roomId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
+
+    @PutMapping("/{roomId}/update")
+    public ResponseEntity<RoomDTO> updateRoom(@PathVariable("hotelId") Long hotelId,
+                                              @PathVariable("roomId")Long roomId,
+                                              @RequestBody RoomDTO room){
+        RoomDTO roomDTO = roomService.updateRoomById(hotelId,roomId, room);
+        return new ResponseEntity<>(roomDTO, HttpStatus.CREATED);
+    }
 }

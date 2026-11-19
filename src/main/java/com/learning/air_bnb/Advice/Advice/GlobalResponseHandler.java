@@ -36,8 +36,14 @@ public class GlobalResponseHandler implements ResponseBodyAdvice<Object> {
             ServerHttpRequest request,
             ServerHttpResponse response) {
 
-        if(body instanceof ApiResponse<?>) {
-           return  body;
+        List<String> allowedRoutes = List.of("/v3/api-docs", "/actuator");
+
+        boolean isAllowed = allowedRoutes
+                .stream()
+                .anyMatch(route -> request.getURI().getPath().contains(route));
+
+        if(body instanceof ApiResponse<?> || isAllowed) {
+            return body;
         }
         return new ApiResponse<>(
                 true,

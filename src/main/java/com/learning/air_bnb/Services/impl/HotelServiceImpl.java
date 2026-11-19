@@ -2,23 +2,28 @@ package com.learning.air_bnb.Services.impl;
 
 import com.learning.air_bnb.Advice.Exceptions.ResourceNotFoundException;
 import com.learning.air_bnb.Advice.Exceptions.UnAuthorizedException;
-import com.learning.air_bnb.DTOs.HotelDTO;
-import com.learning.air_bnb.DTOs.HotelInfoDTO;
-import com.learning.air_bnb.DTOs.RoomDTO;
+import com.learning.air_bnb.DTOs.*;
+import com.learning.air_bnb.Entities.Booking;
+import com.learning.air_bnb.Entities.Enums.Role;
 import com.learning.air_bnb.Entities.Hotel;
 import com.learning.air_bnb.Entities.Room;
 import com.learning.air_bnb.Entities.User;
+import com.learning.air_bnb.Repositories.BookingRepository;
 import com.learning.air_bnb.Repositories.HotelRepository;
 import com.learning.air_bnb.Repositories.RoomRepository;
+import com.learning.air_bnb.Services.CurrentUserService;
 import com.learning.air_bnb.Services.HotelService;
 import com.learning.air_bnb.Services.InventoryService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 
@@ -31,6 +36,8 @@ public class HotelServiceImpl implements HotelService {
     private final InventoryService inventoryService;
     private final ModelMapper modelMapper;
     private final RoomRepository roomRepository;
+    private final CurrentUserService currentUserService;
+    private final BookingRepository bookingRepository;
 
     @Override
     public HotelDTO createNewHotel(HotelDTO hotel) {
@@ -56,6 +63,7 @@ public class HotelServiceImpl implements HotelService {
 
     @Override
     public List<HotelDTO> getAllHotels() {
+
         List<Hotel> hotels=hotelRepository.findAll();
         return hotels.stream()
                 .map(hotel->modelMapper.map(hotel,HotelDTO.class))
@@ -68,7 +76,7 @@ public class HotelServiceImpl implements HotelService {
                 .orElseThrow(()->new ResourceNotFoundException("Hotel Not Found with id: "+hotelId));
 
 
-        User user=(User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        User user=currentUserService.getCurrentUser();
 
         if(!user.equals(oldHotel.getOwner())){
             throw new UnAuthorizedException("Current user is not owner of Hotel with id: "+hotelId);
@@ -132,6 +140,26 @@ public class HotelServiceImpl implements HotelService {
 
        return new HotelInfoDTO(hotelDTO,rooms);
     }
+
+    @Override
+    public List<HotelDTO> getCurrentOwnerHotels() {
+        User  user=currentUserService.getCurrentUser();
+
+        if(!user.getRoles().contains(Role.HOTEL_MANAGER)){
+            throw new UnAuthorizedException("Current user is not owner of Hotel");
+        }
+
+        List<Hotel> hotels=hotelRepository.findByOwner(user);
+
+       return hotels.stream()
+                .map(hotel->
+                        modelMapper.map(hotel,HotelDTO.class))
+               .toList();
+    }
+
+
+
+
 
 
 }
